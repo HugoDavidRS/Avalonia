@@ -52,8 +52,21 @@ namespace Avalonia.PropertyStore
         {
             if (entry.HasValue())
             {
-                value = entry is IValueEntry<T> typed ? typed.GetValue() : (T)entry.GetValue()!;
-                return true;
+                if (entry is IValueEntry<T> typed)
+                {
+                    value = typed.GetValue();
+                    return true;
+                }
+
+                // An untyped binding expression always reports a value, but it can be UnsetValue,
+                // e.g. a TemplateBinding whose target was collected.
+                var untypedValue = entry.GetValue();
+
+                if (untypedValue != AvaloniaProperty.UnsetValue)
+                {
+                    value = (T)untypedValue!;
+                    return true;
+                }
             }
 
             value = default!;
